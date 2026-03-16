@@ -14,7 +14,7 @@ export default async function Home() {
       <header className="header">
         <div className="glow"></div>
         <h1>What is my IP?</h1>
-        <p>Simple and beautiful IP detection.</p>
+        <p>Instant network & location details.</p>
       </header>
 
       <ClientIPInfo serverPublicIp={serverPublicIp} />

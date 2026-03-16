@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import MapComponent from './MapComponent';
 
 interface IPData {
   ip: string;
@@ -9,6 +10,8 @@ interface IPData {
   country_name: string;
   org: string;
   asn: string;
+  latitude: number;
+  longitude: number;
   error?: boolean;
 }
 
@@ -33,7 +36,7 @@ export default function ClientIPInfo({ serverPublicIp }: { serverPublicIp: strin
         setIpData(data);
       } catch (err) {
         console.error("Error fetching IP details:", err);
-        setIpData({ ip: serverPublicIp || "Unknown", city: "Unknown", region: "Unknown", country_name: "Unknown", org: "Unknown", asn: "Unknown", error: true });
+        setIpData({ ip: serverPublicIp || "Unknown", city: "Unknown", region: "Unknown", country_name: "Unknown", org: "Unknown", asn: "Unknown", latitude: 0, longitude: 0, error: true });
       } finally {
         setLoading(false);
       }
@@ -100,6 +103,7 @@ export default function ClientIPInfo({ serverPublicIp }: { serverPublicIp: strin
   }, [serverPublicIp]);
 
   const displayIp = ipData?.ip || serverPublicIp || "Unknown";
+  const hasLocation = ipData && ipData.latitude && ipData.longitude;
 
   return (
     <div className="ip-container">
@@ -127,14 +131,40 @@ export default function ClientIPInfo({ serverPublicIp }: { serverPublicIp: strin
             </span>
           </div>
         </div>
+
+        {/* Map Container */}
+        <div className="map-wrapper">
+          {hasLocation && !loading ? (
+             <MapComponent lat={ipData.latitude} lng={ipData.longitude} />
+          ) : (
+             loading && <div className="skeleton map-skeleton"></div>
+          )}
+        </div>
+
       </div>
 
       <div className="ip-card secondary">
         <h2>Your Private IP Address</h2>
         <p className="privacy-note">Only visible to your local network device.</p>
-        <div className="ip-highlight small">
-           {privateIp}
-        </div>
+        
+        {privateIp.includes('.local') ? (
+          <div className="mdns-container">
+            <div className="ip-highlight small" style={{ marginBottom: '1rem', fontSize: '1.8rem' }}>
+              {privateIp.split(' ')[0]}
+            </div>
+            <div className="privacy-alert">
+              <strong>Hidden by Browser Privacy 🔒</strong>
+              <p>Modern browsers mask your true local IP (e.g. 192.168.x.x) with an mDNS address to prevent tracking.</p>
+              <p>To reveal your real private IP in Chrome/Edge, go to:<br/>
+              <code style={{background: 'rgba(255,255,255,0.1)', padding: '4px 8px', borderRadius: '4px', fontSize: '0.85rem', display: 'inline-block', marginTop: '0.5rem'}}>chrome://flags/#enable-webrtc-hide-local-ips-with-mdns</code><br/>
+              and set it to <strong>Disabled</strong>.</p>
+            </div>
+          </div>
+        ) : (
+          <div className="ip-highlight small">
+             {privateIp}
+          </div>
+        )}
       </div>
     </div>
   );
