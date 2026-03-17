@@ -101,7 +101,26 @@ export default function ClientIPInfo({ serverPublicIp }: { serverPublicIp: strin
 
     getPrivateIP();
   }, [serverPublicIp]);
+  const trackEvent = (action: string, category: string, label: string) => {
+    if (typeof window !== "undefined" && typeof (window as any).gtag === "function") {
+      (window as any).gtag("event", action, {
+        event_category: category,
+        event_label: label,
+      });
+    }
+  };
 
+  const handleCopyPublic = () => {
+    navigator.clipboard.writeText(displayIp);
+    trackEvent("copy_ip", "User Action", "Copied Public IP");
+  };
+
+  const handleCopyPrivate = () => {
+    if (!privateIp.includes('Hidden') && !privateIp.includes('Detecting') && !privateIp.includes('Error')) {
+      navigator.clipboard.writeText(privateIp);
+      trackEvent("copy_ip", "User Action", "Copied Private IP");
+    }
+  };
   const displayIp = ipData?.ip || serverPublicIp || "Unknown";
   const hasLocation = ipData && ipData.latitude && ipData.longitude;
 
@@ -109,7 +128,9 @@ export default function ClientIPInfo({ serverPublicIp }: { serverPublicIp: strin
     <div className="ip-container">
       <div className="ip-card primary">
         <h2>Your Public IP Address</h2>
-        <div className="ip-highlight">{displayIp}</div>
+        <div className="ip-highlight" onClick={handleCopyPublic} style={{ cursor: 'pointer' }} title="Click to copy">
+          {displayIp}
+        </div>
         
         <div className="details-grid">
           <div className="detail-item">
@@ -161,7 +182,7 @@ export default function ClientIPInfo({ serverPublicIp }: { serverPublicIp: strin
             </div>
           </div>
         ) : (
-          <div className="ip-highlight small">
+          <div className="ip-highlight small" onClick={handleCopyPrivate} style={{ cursor: (!privateIp.includes('Error') && !privateIp.includes('Detecting')) ? 'pointer' : 'default' }} title={(!privateIp.includes('Error') && !privateIp.includes('Detecting')) ? "Click to copy" : ""}>
              {privateIp}
           </div>
         )}
